@@ -1,0 +1,150 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+   -->
+  
+  <body> 
+    <header>
+      <nav>
+        <div class="logo">LOGO</div>
+        <div class="route">
+          <a href="">Home</a>
+          <a href="">About</a>
+          <button
+            (click)="changeCurrentLogin('admin')"
+            type="button"
+            *ngIf="loginAs === 'user'"
+            class="btn btn-outline-warning"
+          >
+            Admin
+          </button>
+          <button
+            (click)="changeCurrentLogin('user')"
+            type="button"
+            *ngIf="loginAs === 'admin'"
+            class="btn btn-outline-warning"
+          >
+            User
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="section1">
+        <h1>Welcome to Split Expense</h1>
+       
+        <h3 style="color: black;">We will help you in <span #textElement style="color:#ffbf00"></span></h3>
+        <div class="card">
+          <form [formGroup]="authenticationData">
+            <div class="mb-3">
+              <label for="exampleInputEmail1" class="form-label"
+                >User Name</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                name="user_name"
+                placeholder="E.g, Sairaj Rajput"
+                formControlName="user_name"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="exampleInputPassword1" class="form-label"
+                >Password</label
+              >
+              <input
+                type="password"
+                class="form-control"
+                id="exampleInputPassword1"
+                name="password"
+                placeholder="E.g, 2b68bba3d016"
+                formControlName="password"
+              />
+            </div>
+          </form>
+          <button
+            *ngIf="loginAs === 'user'"
+            (click)="changeCurrentLogin('user')"
+            type="submit"
+            class="btn btn-primary"
+          >
+            Login as User
+          </button>
+          <button
+            *ngIf="loginAs === 'admin'"
+            (click)="changeCurrentLogin('admin')"
+            type="submit"
+            class="btn btn-primary mt-2"
+          >
+            Login as Admin
+          </button>
+        </div>
+      </section>
+      <section class="section2">
+        <h1>Why Choose Us ?</h1>
+        <div class="features">
+          <div class="feature">
+            <img
+              src="https://d2h44aw7l5xdvz.cloudfront.net/assets/img/product-icons/super-simple-claims.svg"
+              alt=""
+            />
+            <h2>Create Group</h2>
+            <p>Make a group with your friends, family, or colleagues to track shared expenses.</p>
+          </div>
+          <div class="feature">
+            <img
+              src="https://d2h44aw7l5xdvz.cloudfront.net/assets/img/vk-thumbsup-illus-01.svg"
+              alt=""
+            />
+            <h2>Add Expense</h2>
+            <p>Easily add new expenses and split them among group members.</p>
+          </div>
+          <div class="feature">
+            <img
+              src="https://d2h44aw7l5xdvz.cloudfront.net/assets/img/product-icons/more-tlc-less-tnc.svg"
+              alt=""
+            />
+            <h2>Managing Expenses</h2>
+            <p>Keep everything organized with clear expense summaries and balances.</p>
+          </div>
+        </div>
+      </section>
+      <!-- <section class="about">
+        <h1>About Us</h1>
+        <div class="content">
+          <div class="card-group">
+  <div class="card">
+    <img src="..." class="card-img-top" alt="...">
+    <div class="card-body">
+      
+    </div>
+  </div>
+  <div class="card">
+    <img src="..." class="card-img-top" alt="...">
+    <div class="card-body">
+      
+    </div>
+  </div>
+  <div class="card">
+    <img src="..." class="card-img-top" alt="...">
+    <div class="card-body">
+      
+    </div>
+  </div>
+  <div class="card">
+    <img src="..." class="card-img-top" alt="...">
+    <div class="card-body">
+      
+    </div>
+  </div>
+</div>
+        </div>
+      </section> -->
+    </main>
+
+  
+ </body>
+

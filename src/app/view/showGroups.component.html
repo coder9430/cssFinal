@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add"
+    /> 
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <a href="">Logo</a>
+        </div>
+        <nav>
+          <a href="">Home</a>
+          <a href="">About</a>
+          <a href="">Contact</a>
+        </nav>
+      </header>
+      <section class="greet">
+        <h1>Welcome {{ userName }}</h1>
+      </section>
+      <section class="groups">
+        <div class="card" *ngFor="let group of groups">
+          <div class="card-header">{{ group.category }}</div>
+          <div class="card-body">
+            <h5 class="card-title">{{ group.group_name }}</h5>
+            <p class="card-text">
+              {{ group.description }}
+            </p>
+            <a
+              href="#"
+              class="btn btn-warning"
+              (click)="setGroupId(group.group_id)"
+              routerLink="/group"
+              >Details</a
+            >
+          </div>
+        </div>
+
+        <div class="card">
+          <div
+            class="card-body"
+            [routerLink]="['/create-group']"
+            style="cursor: pointer"
+          >
+            <span
+              class="material-symbols-outlined"
+              style="align-items: center; color: #ffbf00"
+            >
+              add
+            </span>
+            <h5>Add new Group</h5>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
