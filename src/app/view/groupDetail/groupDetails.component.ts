@@ -1,8 +1,8 @@
 import {
- Component,
- OnInit,
- ChangeDetectionStrategy,
- ChangeDetectorRef,
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { GroupRepositroy } from '../../model/group.repository';
@@ -14,98 +14,126 @@ import { GroupDataService } from '../../services/groupdata.service';
 import { Router } from '@angular/router';
 
 @Component({
- selector: 'group-details',
- templateUrl: 'groupDetails.component.html',
- styleUrls: ['groupDetails.component.css'],
- changeDetection: ChangeDetectionStrategy.OnPush,
-
+  selector: 'group-details',
+  templateUrl: 'groupDetails.component.html',
+  styleUrls: ['groupDetails.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupDetailComponent implements OnInit {
- enableGroupDetail = true;
- group?: Group;
- groupId?: string;
- groupMembers: User[] = [];
- balances: { [userId: string]: number } = {};
- currentUserId: string = '';
- groupMembersData?: User[] = [];
- groupCreatorId?: string = '';
- enableDelete: boolean = false;
+  enableGroupDetail = true;
+  group?: Group;
+  groupId?: string;
+  groupMembers: User[] = [];
+  balances: { [userId: string]: number } = {};
+  currentUserId: string = '';
+  groupMembersData?: User[] = [];
+  groupCreatorId?: string = '';
+  enableDelete: boolean = false;
 
- constructor(
- private groupRepo: GroupRepositroy,
- private activeRoute: ActivatedRoute,
- private userService: UserService,
- private groupService: GroupDataService,
- private cdr: ChangeDetectorRef,
- private router:Router
- ) {
- this.groupId = this.groupService.getGroupId();
- this.currentUserId = this.userService.getUserId();
- }
+  settlements: { memberName: string; amount: number }[] = [];
 
- ngOnInit(): void {
- this.group = this.groupRepo.getGroup(this.groupId);
- this.groupCreatorId = this.group?.created_by;
- this.enableDelete = this.currentUserId === this.groupCreatorId;
+  constructor(
+    private groupRepo: GroupRepositroy,
+    private activeRoute: ActivatedRoute,
+    private userService: UserService,
+    private groupService: GroupDataService,
+    private cdr: ChangeDetectorRef,
+    private router: Router
+  ) {
+    this.groupId = this.groupService.getGroupId();
+    this.currentUserId = this.userService.getUserId();
+  }
 
- if (this.group?.members) {
- this.groupMembers = this.groupRepo.getGroupUsersData(this.groupId);
- this.groupMembers.forEach((m) => (this.balances[m.user_id!] = 0));
+  ngOnInit(): void {
+    this.group = this.groupRepo.getGroup(this.groupId);
+    this.groupCreatorId = this.group?.created_by;
+    this.enableDelete = this.currentUserId === this.groupCreatorId;
 
- this.groupRepo
- .getExpenses$(this.groupId)
- .subscribe((expenses: Expense[]) => {
- this.calculateBalances(expenses);
- this.cdr.markForCheck();
- });
- }
- }
+    if (this.group?.members) {
+      this.groupMembers = this.groupRepo.getGroupUsersData(this.groupId);
+      this.groupMembers.forEach((m) => (this.balances[m.user_id!] = 0));
 
- onExpenseAdded(expense: Expense): void {
- this.groupRepo
- .getExpenses$(this.groupId)
- .subscribe((expenses: Expense[]) => {
- this.calculateBalances(expenses);
- this.cdr.markForCheck();
- });
- }
+      this.groupRepo.getExpenses$(this.groupId).subscribe((expenses: Expense[]) => {
+        this.calculateBalances(expenses);
+        this.prepareSettlements();
+        this.cdr.markForCheck();
+      });
+    }
+  }
 
- private calculateBalances(expenses: Expense[]) {
- Object.keys(this.balances).forEach((id) => (this.balances[id] = 0));
+  onExpenseAdded(expense: Expense): void {
+    this.groupRepo.getExpenses$(this.groupId).subscribe((expenses: Expense[]) => {
+      this.calculateBalances(expenses);
+      this.prepareSettlements();
+      this.cdr.markForCheck();
+    });
+  }
 
- expenses.forEach((exp) => {
- const amount = Number(exp.amount) || 0;
- const participants = exp.users ?? [];
- if (amount <= 0 || participants.length === 0) return;
+  private calculateBalances(expenses: Expense[]) {
+    Object.keys(this.balances).forEach((id) => (this.balances[id] = 0));
 
- const share = amount / participants.length;
+    expenses.forEach((exp) => {
+      const amount = Number(exp.amount) || 0;
+      const participants = exp.users ?? [];
+      if (amount <= 0 || participants.length === 0) return;
 
- participants.forEach((u) => {
- if (this.balances[u] === undefined) this.balances[u] = 0;
- this.balances[u] -= share;
- });
+      const share = amount / participants.length;
 
- if (exp.paid_by) {
- if (this.balances[exp.paid_by] === undefined)
- this.balances[exp.paid_by] = 0;
- this.balances[exp.paid_by] += amount;
- }
- });
+      participants.forEach((u) => {
+        if (this.balances[u] === undefined) this.balances[u] = 0;
+        this.balances[u] -= share;
+      });
 
- Object.keys(this.balances).forEach(
- (id) => (this.balances[id] = Math.round(this.balances[id] * 100) / 100)
- );
- }
+      if (exp.paid_by) {
+        if (this.balances[exp.paid_by] === undefined)
+          this.balances[exp.paid_by] = 0;
+        this.balances[exp.paid_by] += amount;
+      }
+    });
 
- get getGroupUsersData(): User[] {
- this.groupMembersData = this.groupRepo.getGroupUsersData(this.groupId);
- return this.groupMembersData;
- }
+    Object.keys(this.balances).forEach(
+      (id) => (this.balances[id] = Math.round(this.balances[id] * 100) / 100)
+    );
+  }
 
- get otherMembers(): User[] {
- return this.groupMembers.filter((m) => m.user_id !== this.currentUserId);
- }
- deleteGroupByUser(): void {
+  private prepareSettlements() {
+    this.settlements = [];
+    const myBalance = this.balances[this.currentUserId] || 0;
+
+    this.groupMembers.forEach((m) => {
+      if (m.user_id === this.currentUserId) return;
+
+      const memberBalance = this.balances[m.user_id!] || 0;
+      let settlement = 0;
+
+      // If currentUser owes money (negative balance)
+      if (myBalance < 0 && memberBalance > 0) {
+        settlement = Math.min(memberBalance, Math.abs(myBalance));
+        settlement = -settlement; // negative means "you owe"
+      }
+      // If currentUser should receive money
+      else if (myBalance > 0 && memberBalance < 0) {
+        settlement = Math.min(Math.abs(memberBalance), myBalance);
+        // positive means "you will receive"
+      }
+
+      this.settlements.push({
+        memberName: m.name || 'Unknown',
+        amount: settlement,
+      });
+    });
+  }
+
+  get getGroupUsersData(): User[] {
+    this.groupMembersData = this.groupRepo.getGroupUsersData(this.groupId);
+    return this.groupMembersData;
+  }
+
+  get otherMembers(): User[] {
+    return this.groupMembers.filter((m) => m.user_id !== this.currentUserId);
+  }
+
+  deleteGroupByUser(): void {
     this.groupRepo.deleteGroup(this.group ?? {});
     this.router.navigateByUrl('/show-groups');
   }

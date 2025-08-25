@@ -103,6 +103,14 @@ main section .member-card {
 .amount {
   font-weight: bold;
 }
+.amount.positive {
+  color: green;
+  font-weight: 600;
+}
+.amount.negative {
+  color: red;
+  font-weight: 600;
+}
 
 .amount.positive {
   color: #28a745;
